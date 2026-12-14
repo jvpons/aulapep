@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El meu repte dels verbs</title>
+<meta name="claude:search" content="Activitat individual per a repassar el present d'indicatiu i de subjuntiu en valencià. L'alumne escriu les formes, es corregeix automàticament, suma punts i ratxes i repeteix els verbs fallats.">
+<style>
+:root{color-scheme:light;--bg:#fff8ee;--card:#fff;--ink:#14213d;--muted:#5b6478;--ind:#f26419;--sub:#00527c;--ok:#1f8a52;--okbg:#e3f5ea;--bad:#c62828;--badbg:#fdecea;--sun:#ffd23f;--line:#e8dccb}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Trebuchet MS",Verdana,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;text-align:center}
+h1{margin:0;font-size:30px;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit;border-radius:10px}
+button{cursor:pointer;border:0;background:var(--line);padding:10px 16px;font-weight:bold}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.main{background:var(--ink);color:#fff;padding:14px 22px}
+input{width:100%;min-width:0;border:3px solid var(--line);background:var(--card);padding:10px 12px;font-size:22px}
+label{display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:bold}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:bold;font-variant-numeric:tabular-nums}
+.track{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--ok)}
+.tag{align-self:center;background:var(--c);color:#fff;border-radius:99px;padding:4px 16px;font-weight:bold}
+.verb{font-size:clamp(44px,14vw,80px);line-height:1.1;color:var(--c);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.keys button{min-width:42px;padding:8px}
+.swap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:8px}
+.f{background:var(--card);border:3px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:6px}
+.f small{color:var(--muted);font-weight:normal}
+.f[aria-pressed=true]{border-color:var(--ink);background:var(--sun)}
+.ok{border-color:var(--ok)!important;background:var(--okbg)!important}
+.bad{border-color:var(--bad)!important;background:var(--badbg)!important}
+.msg{border:3px solid;border-radius:12px;padding:10px;font-weight:bold}
+ul{text-align:left;margin:0;padding-left:22px}
+</style>
+<main id="app"></main>
+<script>
+const P=["jo","tu","ell o ella","nosaltres","vosaltres","ells o elles"];
+const F=(s)=>s.split(";").map(x=>{const [v,...f]=x.trim().split(" ");return{v,f}});
+const R=[
+["Fascicle 1","Indicatiu","estar estic estàs està estem esteu estan;anar vaig vas va anem aneu van;mirar mire mires mira mirem mireu miren;perdre perd perds perd perdem perdeu perden;témer tem tems tem temem temeu temen;veure veig veus veu veem veeu veuen;eixir isc ixes ix eixim eixiu ixen;dormir dorm dorms dorm dormim dormiu dormen;unir unisc uneixes uneix unim uniu uneixen"],
+["Fascicle 2","Indicatiu","tindre tinc tens té tenim teniu tenen;vindre vinc véns ve venim veniu vénen;ser sóc eres és som sou són;fer faig fas fa fem feu fan;voler vull vols vol volem voleu volen;poder puc pots pot podem podeu poden;dir dic dius diu diem dieu diuen;saber sé saps sap sabem sabeu saben;escriure escric escrius escriu escrivim escriviu escriuen"],
+["Fascicle 3","Indicatiu","prendre prenc prens pren prenem preneu prenen;oldre olc ols ol olem oleu olen;beure bec beus beu bevem beveu beuen;creure crec creus creu creem creeu creuen;coure coc cous cou coem coeu couen;paréixer parec pareixes pareix pareixem pareixeu pareixen;créixer cresc creixes creix creixem creixeu creixen;córrer córrec corres corre correm correu corren;obrir òbric obris obri obrim obriu obrin"],
+["Fascicle 4","Subjuntiu","estar estiga estigues estiga estiguem estigueu estiguen;anar vaja vages vaja anem aneu vagen;mirar mire mires mire mirem mireu miren;perdre perda perdes perda perdem perdeu perden;témer tema temes tema temem temeu temen;veure veja veges veja vegem vegeu vegen;eixir isca isques isca isquem isqueu isquen;dormir dorma dormes dorma dormim dormiu dormen;unir unisca unisques unisca unim uniu unisquen"],
+["Fascicle 5","Subjuntiu","tindre tinga tingues tinga tinguem tingueu tinguen;vindre vinga vingues vinga vinguem vingueu vinguen;ser siga sigues siga siguem sigueu siguen;fer faça faces faça fem feu facen;voler vulga vulgues vulga vulguem vulgueu vulguen;poder puga pugues puga puguem pugueu puguen;dir diga digues diga diguem digueu diguen;saber sàpia sàpies sàpia sapiem sapieu sàpien;escriure escriga escrigues escriga escriguem escrigueu escriguen"]];
+const V=R.flatMap(r=>F(r[2]).map(o=>({...o,m:r[1]})));
+const KEY="repte-verbs-individual-1",app=document.getElementById("app");
+let S,last;
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function btn(x,fn,c){const b=el("button",c,x);b.type="button";b.onclick=fn;return b}
+function box(c,...k){const d=el("div",c);d.append(...k);return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const norm=s=>s.normalize("NFC").trim().toLowerCase().replace(/\s+/g," ");
+const bare=s=>norm(s).normalize("NFD").replace(/[̀-̈]/g,"");
+const who=(o,p)=>(o.m==="Subjuntiu"?"que ":"")+P[p];
+function home(){
+ let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ const name=el("input");name.id="name";name.autocomplete="off";
+ const lab=el("label",null,"El teu nom");lab.append(name);
+ const go=(from,to)=>{const q=sh(V.map((_,i)=>i).slice(from,to));S={name:name.value.trim(),q,n:0,total:q.length,pts:0,max:0,streak:0,best:0,fail:[],second:false};save();step()};
+ app.replaceChildren(el("h1",null,"El meu repte dels verbs"),el("p",null,"Escriu les formes i suma punts. Els verbs que falles tornaran al final."),lab,
+  btn("Tots els verbs (45 reptes)",()=>go(0,45),"main"),btn("Només indicatiu (27)",()=>go(0,27)),btn("Només subjuntiu (18)",()=>go(27,45)));
+ if(old&&old.q&&old.n<old.q.length)app.append(btn("Continua la partida"+(old.name?" de "+old.name:""),()=>{S=old;step()}))}
+function step(){
+ if(S.n>=S.q.length){
+  if(!S.second&&S.fail.length){S.q=sh([...S.fail]);S.n=0;S.second=true;save();
+   app.replaceChildren(el("h1",null,"Segona oportunitat"),el("p",null,"Repassa els "+S.q.length+" reptes que se t'han resistit."),btn("Som-hi!",step,"main"));return}
+  return end()}
+ const o=V[S.q[S.n]],swap=S.n%4===3;
+ app.style.setProperty("--c",o.m==="Indicatiu"?"var(--ind)":"var(--sub)");
+ const track=box("track",el("i"));track.firstChild.style.width=(100*S.n/S.q.length)+"%";
+ app.replaceChildren(box("bar",el("span",null,(S.second?"Repàs ":"Repte ")+(S.n+1)+" de "+S.q.length),el("span",null,S.pts+" punts"),el("span",null,"Ratxa: "+S.streak)),track,el("span","tag",o.m),el("h1","verb",o.v));
+ swap?swapTask(o):writeTask(o)}
+function writeTask(o){
+ let ps=sh([0,1,2,3,4,5]).slice(0,2).sort(),active;
+ const form=el("form");form.style.cssText="display:flex;flex-direction:column;gap:12px";form.noValidate=true;
+ const ins=ps.map(p=>{const i=el("input");i.id="p"+p;i.autocomplete="off";i.autocapitalize="off";i.spellcheck=false;i.onfocus=()=>active=i;const l=el("label",null,who(o,p)+" …");l.append(i);form.append(l);return i});
+ const keys=box("row keys",...[..."àèéíòóúïç"].map(c=>{const b=btn(c,()=>{const i=active||ins[0];i.setRangeText(c,i.selectionStart,i.selectionEnd,"end");i.focus()});b.onmousedown=e=>e.preventDefault();return b}));
+ const ok=el("button","main","Comprova");ok.type="submit";form.append(keys,ok);
+ let done=false;
+ form.onsubmit=e=>{e.preventDefault();if(done)return;
+  const empty=ins.find(i=>!i.value.trim());if(empty){empty.focus();return}
+  done=true;let got=0,near=false;
+  ins.forEach((i,k)=>{const right=o.f[ps[k]],good=norm(i.value)===right;i.readOnly=true;i.className=good?"ok":"bad";
+   if(good)got+=2;else{const n=bare(i.value)===bare(right);if(n){got+=1;near=true}i.parentNode.append(el("span",null,(n?"Vigila l'accent: ":"La forma correcta és: ")+right))}});
+  keys.remove();ok.remove();result(o,got,4,near)};
+ app.append(form);ins[0].focus()}
+function swapTask(o){
+ const pairs=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)if(o.f[a]!==o.f[b])pairs.push([a,b]);
+ const [a,b]=sh(pairs)[0],f=[...o.f];[f[a],f[b]]=[f[b],f[a]];
+ let done=false,sel=[];
+ const cards=f.map((x,p)=>{const c=btn(x,()=>{if(done)return;sel=sel.includes(p)?sel.filter(q=>q!==p):[...sel,p];c.setAttribute("aria-pressed",sel.includes(p));if(sel.length===2){done=true;
+   const good=sel.includes(a)&&sel.includes(b);
+   cards.forEach((d,q)=>{d.setAttribute("aria-pressed",false);d.lastChild.textContent=o.f[q];if(q===a||q===b)d.classList.add("ok");else if(sel.includes(q))d.classList.add("bad")});
+   result(o,good?4:0,4,false)}},"f");
+  c.replaceChildren(el("small",null,who(o,p)),el("span",null,x));c.setAttribute("aria-pressed",false);return c});
+ app.append(el("p",null,"Dues formes s'han canviat de lloc. Toca-les."),box("swap",...cards))}
+function result(o,got,max,near){
+ const all=got===max,i=S.q[S.n];
+ S.streak=all?S.streak+1:0;S.best=Math.max(S.best,S.streak);
+ const bonus=all&&S.streak%5===0?5:0;
+ if(!S.second){S.pts+=got;S.max+=max;S.pts+=bonus;if(!all)S.fail.push(i)}
+ else if(all)S.fail=S.fail.filter(x=>x!==i);
+ S.n++;save();
+ const m=el("p","msg "+(all?"ok":"bad"),all?["Molt bé!","Perfecte!","Clavat!","Genial!"][S.n%4]+(bonus&&!S.second?" Ratxa de "+S.streak+": +5 punts":""):near?"Quasi! Revisa els accents.":"Encara no. Mira la solució.");
+ m.setAttribute("role","status");
+ const g=box("swap",...o.f.map((x,p)=>box("f",el("small",null,who(o,p)),el("strong",null,x))));
+ const next=btn("Següent",step,"main");
+ app.append(m);if(app.querySelector("form"))app.append(g);app.append(next);next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"})}
+function end(){
+ const pct=Math.min(100,Math.round(100*S.pts/(S.max||1)));
+ const medal=pct>=90?"Medalla d'or":pct>=70?"Medalla de plata":pct>=50?"Medalla de bronze":"Continua practicant";
+ const list=el("ul");S.fail.forEach(i=>list.append(el("li",null,V[i].v+" ("+V[i].m.toLowerCase()+")")));
+ app.replaceChildren(el("h1",null,medal+(S.name?", "+S.name:"")),el("p",null,S.pts+" punts · "+pct+"% · millor ratxa: "+S.best),
+  el("p",null,S.fail.length?"Verbs per a estudiar:":"No te'n queda cap per a estudiar."),list,
+  el("p",null,"Ensenya aquesta pantalla al professorat."),btn("Torna a començar",home,"main"))}
+home();
+</script>
+
+</body></html>
